@@ -1,0 +1,5 @@
+[project]
+name = "shop-lite"
+version = "0.1.0"
+description = "A small shop API with JWT auth"
+requires-python = ">=3.11"

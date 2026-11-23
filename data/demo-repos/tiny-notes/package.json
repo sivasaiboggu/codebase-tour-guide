@@ -1,0 +1,11 @@
+{
+  "name": "tiny-notes",
+  "version": "1.0.0",
+  "description": "A small notes API with token auth",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/"
+  },
+  "license": "MIT"
+}
