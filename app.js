@@ -111,7 +111,9 @@
       setStatus("Tree has " + blobs.length + " files; fetching " + picked.length + " (skipped " + skipped + ")…");
       var files = [];
       for (var i = 0; i < picked.length; i++) {
-        var raw = await fetch("https://raw.githubusercontent.com/" + parsed.owner + "/" + parsed.repo + "/" + branch + "/" + picked[i].path);
+        // Same headers as the API calls: without the token, private repos
+        // 404 here even though the tree call above succeeded.
+        var raw = await fetch("https://raw.githubusercontent.com/" + parsed.owner + "/" + parsed.repo + "/" + branch + "/" + picked[i].path, { headers: ghHeaders() });
         if (raw.ok) files.push({ path: picked[i].path, content: await raw.text() });
       }
       if (!files.length) { setStatus("No readable files fetched. The repo may be empty or binary-only.", "err"); return; }
@@ -298,6 +300,10 @@
     var plan = E.planTour(state.repo, question);
     var retrieved = E.searchChunks(state.repo, question, 10);
     var source = "rule";
+    // One note for the rule-based case, so a Gemini failure or a batch of
+    // dropped Gemini stops is reported as what happened — not overwritten
+    // below with "no Gemini key set".
+    var sourceNote = "Rule-based explanations, written from the code itself — no Gemini key set.";
     if (settings().geminiKey && plan.stops.length) {
       try {
         var text = await callGemini(question, retrieved);
@@ -316,16 +322,20 @@
           plan.stops = v.stops;
           plan.droppedUncited = v.dropped + plan.droppedUncited;
           source = "gemini";
+        } else {
+          // No Gemini stop survived validation: the drops still count, and
+          // the note says so instead of claiming no key was set.
+          plan.droppedUncited += v.dropped;
+          sourceNote = "Gemini returned no stops that checked out against the code — using rule-based explanations instead.";
         }
       } catch (err) {
-        source = "rule";
-        $("tour-source").textContent = "Gemini failed (" + err.message + ") — using rule-based explanations from the code instead.";
+        sourceNote = "Gemini failed (" + err.message + ") — using rule-based explanations from the code instead.";
       }
     }
     state.tour = { question: question, stops: plan.stops, droppedUncited: plan.droppedUncited, source: source };
     state.tourIdx = 0;
     if (source === "rule") {
-      $("tour-source").textContent = "Rule-based explanations, written from the code itself — no Gemini key set.";
+      $("tour-source").textContent = sourceNote;
       $("tour-source").className = "source-note";
     } else {
       $("tour-source").textContent = "Explanations by Gemini (" + (settings().model || E.GEMINI_DEFAULT_MODEL) + ") — every citation checked against the retrieved code.";

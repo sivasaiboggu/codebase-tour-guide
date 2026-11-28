@@ -361,11 +361,17 @@
       if (f.path === "requirements.txt") req = f;
     });
     if (readme) {
-      var inSetup = false;
+      var inSetup = false, inFence = false;
       readme.lines.forEach(function (line) {
-        if (/^##\s+setup/i.test(line)) inSetup = true;
-        else if (/^##\s/.test(line)) inSetup = false;
-        else if (inSetup && line.trim().indexOf("```") < 0 && line.trim()) setup.push(line.trim());
+        var t = line.trim();
+        if (/^##\s+setup/i.test(line)) { inSetup = true; return; }
+        if (/^##\s/.test(line)) { inSetup = false; inFence = false; return; }
+        if (!inSetup || !t) return;
+        if (t.indexOf("```") === 0) { inFence = !inFence; return; }
+        // Inside a fenced block every line is a command. Outside one, only
+        // lines that start like a command count — prose ("Docs land at …")
+        // is not a setup step.
+        if (inFence || /^(npm|npx|pip3?|python3?|node|yarn|pnpm|bun|docker|git|cd|make|uvicorn|cargo|go|bundle|gem|brew|apt|chmod|export|source|\.\/)\b/.test(t)) setup.push(t);
       });
     }
     if (pkg) {

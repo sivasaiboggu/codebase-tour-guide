@@ -163,6 +163,42 @@ t("Gemini stops are validated against the repo (fake dropped)", () => {
   assert.strictEqual(v.stops.length, 1);
   assert.strictEqual(v.dropped, 1);
 });
+t("checklist setup is only the fenced commands — prose does not leak in", () => {
+  // Regression: shop-lite's "Docs land at http://localhost:8000/docs." sat
+  // after the closing fence in its Setup section and was listed as a step.
+  const c = E.buildChecklist(shop);
+  assert.deepStrictEqual(c.setup, [
+    "python -m venv .venv && source .venv/bin/activate",
+    "pip install -r requirements.txt",
+    "uvicorn app.main:app --reload"
+  ]);
+  const c2 = E.buildChecklist(tiny);
+  assert.deepStrictEqual(c2.setup, [
+    "npm install",
+    "npm start          # serves on http://localhost:3000",
+    "npm test           # runs the checks in test/",
+    "npm run start  —  node src/server.js",
+    "npm run test  —  node --test test/"
+  ]);
+});
+t("app.js: raw file fetch sends the GitHub token, so private repos load", () => {
+  // Regression: the tree/API calls sent ghHeaders() but the raw file fetch
+  // did not, so a private repo 404'd file by file despite the token.
+  const appSrc = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.ok(appSrc.includes('fetch("https://raw.githubusercontent.com/" + parsed.owner + "/" + parsed.repo + "/" + branch + "/" + picked[i].path, { headers: ghHeaders() })'),
+    "raw fetch carries ghHeaders()");
+});
+t("app.js: a Gemini failure or a fully-dropped Gemini tour is reported honestly", () => {
+  // Regression: the catch set "Gemini failed …" on #tour-source, then the
+  // rule-based branch overwrote it with "no Gemini key set"; and when every
+  // Gemini stop was dropped, the drops were never counted.
+  const appSrc = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.ok(appSrc.includes('var sourceNote = "Rule-based explanations, written from the code itself — no Gemini key set."'), "one note variable");
+  assert.ok(appSrc.includes('sourceNote = "Gemini returned no stops that checked out against the code'), "dropped-everything note exists");
+  assert.ok(appSrc.includes('sourceNote = "Gemini failed ("'), "failure note exists");
+  assert.ok(appSrc.includes("$(\"tour-source\").textContent = sourceNote;"), "note is written once, not overwritten");
+  assert.ok(appSrc.includes("plan.droppedUncited += v.dropped;"), "dropped Gemini stops count even when none survive");
+});
 t("default Gemini model is gemini-2.5-flash", () => assert.strictEqual(E.GEMINI_DEFAULT_MODEL, "gemini-2.5-flash"));
 t("tokenizer drops stopwords", () => {
   const toks = E.tokenize("How does auth work here?");

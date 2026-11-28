@@ -49,10 +49,11 @@ the folder with any static host (`python3 -m http.server`, GitHub Pages).
 node tests/test.js
 ```
 
-32 tests, 0 failures. They cover parsing, chunking (`path:line` accuracy),
+37 tests, 0 failures. They cover parsing, chunking (`path:line` accuracy),
 import resolution and the graph, tour planning, grounding validation
-(fake citations dropped and counted), Q&A, checklists, GitHub URL parsing,
-and Gemini response parsing.
+(fake citations dropped and counted), Q&A, checklists (including setup-step
+purity — no prose leaking in), GitHub URL parsing, the raw-fetch auth header,
+the Gemini-failure note, and Gemini response parsing.
 
 ## Design
 
@@ -84,7 +85,7 @@ No gradients, no glows, no sparkle, no cliché copy.
 | `engine.js` | Pure logic: parsing, retrieval, grounding, tours (also imported by the tests) |
 | `data/demo-repos/` | The two demo repos as real files |
 | `data/demo-repos.js` | The same repos embedded, so `file://` works with no server |
-| `tests/test.js` | 32 tests |
+| `tests/test.js` | 37 tests |
 | `PLAN.md` | Deepened SaaS-level plan |
 | `fonts/` | Self-hosted Zilla Slab + IBM Plex Mono |
 
