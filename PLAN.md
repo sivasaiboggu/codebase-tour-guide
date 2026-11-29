@@ -14,7 +14,7 @@
 ## 2. Stack (verified 23 Nov 2026)
 - **Frontend:** Plain HTML/CSS/JS, zero build step, zero npm dependencies. Chosen deliberately: the demo must open from `file://` with no server and no install, and the whole app must survive offline.
 - **Fonts:** Zilla Slab 400/500/600/700 + IBM Plex Mono 400/500, self-hosted TTFs in `fonts/` (downloaded from Google Fonts).
-- **AI:** Google Gemini API, REST `POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`. Default model `gemini-2.5-flash` — stable, free-tier model (verified via Google's pricing/rate-limit docs, 23 Nov 2026; newer `gemini-3.8-flash` exists but 2.5-flash is the pinned stable choice; the model is one editable constant). Key is pasted by the user in Settings, stored in `localStorage` only, never sent anywhere except Google's API.
+- **AI:** Google Gemini API, REST `POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`. Default model `gemini-3.8-flash`, the current stable Flash model, free tier (verified against Google's Gemini API release notes, 29 Nov 2026; the model is one editable constant). Key is pasted by the user in Settings, stored in `localStorage` only, never sent anywhere except Google's API.
 - **Repo fetching:** GitHub REST API — `GET /repos/{owner}/{repo}` for metadata, `GET /repos/{owner}/{repo}/git/trees/{branch}?recursive=1` for the full tree in one call, `raw.githubusercontent.com` for file contents (does not count against the API quota). Unauthenticated: 60 req/hr, public repos only. Optional personal access token (Settings, `localStorage` only): 5,000 req/hr + private repos.
 - **Parsing:** Hand-written regex/line parsers for JS/TS and Python (imports, functions, classes, exports). Honest scope: this is structural parsing, not "deep semantic analysis".
 - **Storage:** `localStorage` for keys, cached tours, and recent repos. No backend, no database, no account.
@@ -31,7 +31,7 @@
 8. **New-dev checklist** — generated from the real repo: setup commands parsed from README/`package.json`/`requirements.txt`, key files to read first (entry point, auth, data layer), and a suggested first task (a small, real, contained change, e.g. "add validation to X in `path:line`").
 9. **File viewer** — click any file in the tree to read it with line numbers; click a chunk to jump to it.
 10. **Tour export** — copy tour as Markdown (stops + citations) to clipboard; download the checklist as Markdown.
-11. **Settings** — Gemini API key, GitHub token, model picker (2.5-flash default), clear cached data. Keys shown as password fields, stored in `localStorage` only, with a plain note saying exactly that.
+11. **Settings** — Gemini API key, GitHub token, model picker (3.8-flash default), clear cached data. Keys shown as password fields, stored in `localStorage` only, with a plain note saying exactly that.
 12. **Demo mode** — one click runs the scripted 2-minute demo: loads Shop Lite, shows the map, runs the auth tour.
 
 ### SaaS-level (designed now, shipped as far as v1 allows)
@@ -65,7 +65,7 @@ Settings { geminiKey: string|null, githubToken: string|null, model: string }
 5. At stop 3, click **"Ask a follow-up"**, type "what happens with an expired token?", submit. The answer appears under the stop with 2 cited claims; both citations are clickable and jump the code panel.
 6. Click **Checklist**. Setup steps (from README + package.json scripts), 3 files to read first, and a first task ("Add a length check to `validateNote` in `src/notes/validate.js:4`") are listed. Click **Download Markdown**.
 7. Click **Map**. Click the `src/notes/routes.js` node; the file opens in the viewer.
-8. Open **Settings**, paste a free Gemini key, save. Re-run the same question: stops are identical in structure, explanations now come from Gemini, and the tour header says "Explanations by Gemini (gemini-2.5-flash), citations validated". Remove the key: the next run says plainly "No Gemini key — using rule-based explanations from the code itself."
+8. Open **Settings**, paste a free Gemini key, save. Re-run the same question: stops are identical in structure, explanations now come from Gemini, and the tour header says "Explanations by Gemini (gemini-3.8-flash), citations validated". Remove the key: the next run says plainly "No Gemini key, using rule-based explanations from the code itself."
 9. Paste `https://github.com/octocat/Hello-World`, click Load. If online, the tree fetches (1 API call for the tree, raw fetches per file, capped at 40 files / 100 KB each); if offline or rate-limited, a plain error appears and the demo repos stay available.
 10. Click **Copy tour as Markdown**; the clipboard holds the tour with `path:line` citations.
 

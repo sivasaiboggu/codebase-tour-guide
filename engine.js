@@ -425,7 +425,7 @@
   }
 
   /* ---- Gemini prompt + response validation ---- */
-  var GEMINI_DEFAULT_MODEL = "gemini-2.5-flash";
+  var GEMINI_DEFAULT_MODEL = "gemini-3.8-flash";
   function geminiPrompt(question, retrieved) {
     var context = retrieved.map(function (c) {
       return "--- " + c.path + ":" + c.startLine + " (" + c.kind + " " + c.name + ")\n" + c.text.slice(0, 1500);

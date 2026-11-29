@@ -199,7 +199,16 @@ t("app.js: a Gemini failure or a fully-dropped Gemini tour is reported honestly"
   assert.ok(appSrc.includes("$(\"tour-source\").textContent = sourceNote;"), "note is written once, not overwritten");
   assert.ok(appSrc.includes("plan.droppedUncited += v.dropped;"), "dropped Gemini stops count even when none survive");
 });
-t("default Gemini model is gemini-2.5-flash", () => assert.strictEqual(E.GEMINI_DEFAULT_MODEL, "gemini-2.5-flash"));
+t("default Gemini model is gemini-3.8-flash", () => assert.strictEqual(E.GEMINI_DEFAULT_MODEL, "gemini-3.8-flash"));
+t("model picker offers only live models, never retired ones", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  for (const live of ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]) {
+    assert.ok(html.includes(`value="${live}"`), `picker must offer ${live}`);
+  }
+  for (const dead of ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash\"", "gemini-2.0-flash"]) {
+    assert.ok(!html.includes(dead), `picker must not offer retired model ${dead}`);
+  }
+});
 t("tokenizer drops stopwords", () => {
   const toks = E.tokenize("How does auth work here?");
   assert.ok(toks.indexOf("auth") >= 0);
